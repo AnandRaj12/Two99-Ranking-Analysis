@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEO Performance Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #111827; /* Dark Gray */
+            color: #f3f4f6; /* Light Gray */
+        }
+        .card {
+            background-color: #1f2937; /* Darker Gray */
+            border: 1px solid #374151; /* Gray border */
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .table-header-sortable {
+            cursor: pointer;
+            transition: color 0.2s ease-in-out;
+        }
+        .table-header-sortable:hover {
+            color: #60a5fa; /* Light Blue */
+        }
+        .table-header-sortable .sort-icon {
+            opacity: 0.5;
+            transition: opacity 0.2s ease-in-out;
+        }
+        .table-header-sortable:hover .sort-icon {
+            opacity: 1;
+        }
+        .rank-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-align: center;
+            min-width: 40px;
+        }
+        .rank-top-3 { background-color: #10b981; color: #ffffff; } /* Green */
+        .rank-top-10 { background-color: #f59e0b; color: #ffffff; } /* Amber */
+        .rank-11-20 { background-color: #3b82f6; color: #ffffff; } /* Blue */
+        .rank-20-plus { background-color: #6b7280; color: #ffffff; } /* Gray */
+        .status-indexed { color: #22c55e; } /* Green */
+        .status-not-indexed { color: #ef4444; } /* Red */
+    </style>
+</head>
+<body class="p-4 sm:p-6 md:p-8">
+    <div class="max-w-7xl mx-auto">
+        <!-- Header -->
+        <header class="mb-8">
+            <h1 class="text-3xl font-bold text-white">SEO Performance Dashboard</h1>
+            <p class="text-gray-400 mt-1">Live keyword ranking and performance analysis for Two99.org. Last updated: August 2025.</p>
+        </header>
+
+        <!-- KPIs Section -->
+        <section id="kpi-section" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <!-- KPI Cards will be injected here by JavaScript -->
+        </section>
+
+        <!-- Main Content: Tables and Filters -->
+        <main class="card">
+            <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
+                <h2 class="text-2xl font-semibold text-white">Keyword Rankings</h2>
+                <div class="w-full md:w-1/3">
+                    <input type="text" id="searchInput" placeholder="Search keywords, URLs, category, ranking in..." class="w-full px-4 py-2 rounded-lg bg-gray-800 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 text-white">
+                </div>
+            </div>
+
+            <!-- Detailed Keyword Table -->
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-700">
+                    <thead class="bg-gray-800">
+                        <tr>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider table-header-sortable" data-sort="rank">Rank <span class="sort-icon">↕️</span></th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider table-header-sortable" data-sort="keyword">Keyword <span class="sort-icon">↕️</span></th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider table-header-sortable" data-sort="category">Category <span class="sort-icon">↕️</span></th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider table-header-sortable" data-sort="rankingIn">Ranking In <span class="sort-icon">↕️</span></th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">URL</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Index Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="keywordTableBody" class="bg-gray-900 divide-y divide-gray-800">
+                        <!-- Table rows will be injected here by JavaScript -->
+                    </tbody>
+                </table>
+                 <p id="noResults" class="text-center py-8 text-gray-400 hidden">No results found.</p>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // --- DATA ---
+        // The CSV data is embedded directly into the script.
+        const csvData = `Blog URL,Keywords,Previously,Satatus,Ranking,Category,Rankings In
+https://two99.org/how-ai-led-seo-enhances-efficiency-and-drives-better-results/,how ai led seo enhances efficiency,NA,Index,1,AI,both -AI Overview and serp
+,AI Led SEO Drives Better Results,NA,,1,Ai,both -AI Overview and serp
+,How AI Driven Cyber Security Solutions Are Redefining Risk-Based Protection,Na,,1,AI,Serp
+https://two99.org/in-the-age-of-ai-what-is-left-for-humans-the-future-may-surprise-you/,"In the Age of AI, What Is Left for Humans",Na,Index,1,AI,both -AI Overview and serp
+https://two99.org/the-hidden-power-of-geo-targeting-and-how-it-follows-you-around/,Hidden Power of Geo-Targeting,Na,Index,1,AI,both -AI Overview and serp
+https://two99.org/how-to-use-chatgpt-for-seo-to-improve-your-rankings/,Two99 Binary Wall is Changing the Cyber Security Solutions in 2025,Na,Index,1,AI,serp
+,Binary Wall is Changing the Cyber Security Solutions in 2025,Na,,1,AI,serp
+,Binary Wall is Changing the Cyber Security,Na,,1,AI,both -AI Overview and serp
+,Binary Wall Cyber Security solutions,Na,,1,AI,serp
+,Distinct Advantages of Binary Wall,Na,,1,AI,both -AI Overview and serp
+,Real World Applications of Binary Wall,Na,,1,AI,both -AI Overview and serp
+,Applications of Binary Wall,Na,,1,AI,both -AI Overview and serp
+https://two99.org/why-ai-search-engine-seo-is-a-game-changer-for-digital-marketing/,Why AI Search Engine SEO is game changer,NA,Index,1,Ai,both -AI Overview and serp
+,AI Search Engine SEO is game changer,NA,,1,AI,both -AI Overview and serp
+,Ai Shop Button,NA,,1,AI,Serp
+,SEO Is Dead? Meet AI Search Optimization,NA,,1,AI,serp
+https://two99.org/mastering-regex-filters-google-search-console/,Mastering Regex Filters in Google Search Console,NA,Index,1,AI,Serp
+,Two99 Research Top Questions About AI SEO in 2025,NA,,1,AI,both -AI Overview and serp
+,Power of Geo-Targeting,NA,,4,AI,serp
+,ai led seo,NA,,7,AI,both -AI Overview and serp
+,Top Questions About AI SEO in 2025,NA,,7,AI,both -AI Overview and serp
+https://two99.org/best-strategies-to-get-leads-with-ai-led-seo/,get leads with ai led seo,NA,Index,1,AI,both -AI Overview and serp
+,AI Tools for SEO Actually Improve Website Rankings,NA,,5,AI,both -AI Overview and serp
+,ai lead seo,NA,,5,AI,both -AI Overview and serp
+https://two99.org/what-are-the-best-ai-keyword-tools-for-seo-research-in-2025/,ai keyword prediction 2025,NA,Index,1,AI,serp
+,What Are the Best AI Keyword Tools for SEO Research in 2025,NA,,1,AI,Serp
+,top ai keywords 2025,NA,,6,AI,both -AI Overview and serp
+,free ai keyword research tools 2025,NA,,13,AI,both -AI Overview and serp
+https://two99.org/how-two99-drives-digital-success-for-brands-with-ai-seo-strategies/,Drives Digital Success for Brands with AI SEO Strategies,NA,Index,1,AI,both -AI Overview and serp
+,Two99 Drives Digital Success for Brands with AI SEO Strategies,NA,,1,Brand,Serp
+https://two99.org/how-two99s-binary-wall-protects-what-others-cant-even-detect/,Binary Wall Protects What Others Can't Even Detect,NA,Index,1,BinaryWall,both -AI Overview and serp
+,The Power of Binary Security,NA,,2,CyberSecurity,Serp
+,BinaryWall,NA,,1,BinaryWall,both -AI Overview and serp
+https://two99.org/the-future-of-seo-has-arrived/,Future of SEO Has Arrived,NA,Index,2,AI,both -AI Overview and serp
+https://two99.org/how-to-optimize-for-zero-click-searches-and-maintain-traffic/,How to Optimize for Zero Click Searches and Maintain Traffic,NA,Index,3,AI,both -AI Overview and serp
+,seo Optimize for Zero Click Searches and Maintain Traffic,NA,,3,AI,both -AI Overview and serp
+,seo Optimize for Zero Click Searches,NA,,6,AI,AI overview
+https://two99.org/how-ai-overviews-influence-serp-results-in-2025/,AI Overviews Influence SERP Results in 2025,NA,Index,3,AI,Serp
+https://two99.org/ai-vs-human-who-writes-better-blogs-that-get-more-traffic/,AI vs Human Who Writes Better Blogs That Get More Traffic,NA,Index,3,AI,Serp
+,AI vs Human Who Writes Better Blogs,NA,,13,NA,AI overview
+https://two99.org/how-do-you-rank-in-the-age-of-ai-overviews-an-essential-strategy-for-generative-search-visibility/,How Do You Rank in the Age of AI Overviews,NA,Index,19,GEO,Serp
+,Essential Strategy for Generative Search Visibility.,NA,,3,AI,Serp
+https://two99.org/how-technical-seo-impacts-rankings-understanding-its-role-in-search-visibility/,Technical SEO Impact Rankings,NA,Index,4,Tech SEO,both -AI Overview and serp
+,Technical SEO role in search visibility,NA,,2,Tech SEO,both -AI Overview and serp
+,How Technical SEO Impacts Rankings,NA,,12,Tech SEO,both -AI Overview and serp
+https://two99.org/two99-research-reveals-the-top-questions-about-ai-seo-in-2025/,Research Top Questions About AI SEO in 2025,NA,Index,5,AI,both -AI Overview and serp
+,Top Questions About AI SEO in 2025,NA,,7,AI,both -AI Overview and serp
+https://two99.org/think-seo-is-dead-meet-ai-search-optimization/,Think SEO Is Dead,NA,Index,5,AI,both -AI Overview and serp
+,Meet AI Search Optimization,NA,,15,AI,Serp
+https://two99.org/the-role-of-generative-ai-in-shaping-the-future-of-seo-and-digital-search-strategies/,The Role of Generative AI in Shaping the Future of SEO,NA,Index,12,AI,Serp
+,Role of Generative AI in Shaping the Future of SEO,NA,,1,AI,both -AI Overview and serp
+,Generative AI in Shaping the Future of SEO,NA,,5,AI,Serp
+,The Role of Generative AI in Keyword Research,NA,,5,AI,Serp
+,The AI Driven Future of SEO,NA,,12,AI,Serp
+https://two99.org/how-to-use-semrush-for-keyword-research-a-quick-guide-to-finding-high-intent-keywords/,How to Use Semrush for Keyword Research,NA,Index,19,SEO,Serp
+,A Quick Guide to Finding High-Intent Keywords,NA,,7,SEO,Serp
+,Guide to Finding Keywords using Semrush,NA,,15,SEO,Serp
+,Mastering Semrush Keyword Research,NA,,3,SEO,both -AI Overview and serp
+https://two99.org/how-google-ai-mode-is-changing-seo-what-you-need-to-know/,Google AI Mode is Changing SEO,NA,Index,37,AI,Serp
+,Why is Google AI Mode a Game Changer for SEO,NA,,4,AI,both -AI Overview and serp
+,Future of SEO with Google AI Mode,NA,,27,AI,Serp
+,How Can SEOs Adapt to Google AI Mode,NA,,41,AI,Serp
+https://two99.org/why-businesses-must-adopt-ai-search-engine-seo-strategies-today/,Why Businesses Must Adopt AI Search Engine SEO Strategies Today,NA,Not Index,51,AI,Serp
+,Adopt AI Search Engine SEO Strategies Today,NA,,17,AI,Serp
+https://two99.org/how-google-short-videos-are-changing-the-future-of-search-results/,How Google Short Videos Are Changing the Future of Search Results,NA,Not Index,43,AI,Serp
+https://two99.org/the-future-of-seo-in-googles-short-video-era/,The Future of SEO in Google's Short Video Era,NA,Not Index,45,SEO,Serp
+https://two99.org/can-a-free-ai-product-description-generator-replace-your-copywriter/,Can a Free AI Product Description Generator Replace Your Copywriter,NA,Not Index,33,AI,Serp
+https://two99.org/new-face-of-deception-how-ai-is-powering-the-next-generation-of-phishing-scams/,New Face of Deception,NA,Index,9,CyberSecurity,Serp
+,How AI Is Powering the Next Generation of Phishing Scams,NA,,9,CyberSecurity,AI overview
+,AI-Powered Phishing Scams,NA,,9,CyberSecurity,Serp
+,Next Generation of Phishing Scams,NA,,9,CyberSecurity,Serp
+,Future of Phishing Scams with AI,NA,,9,CyberSecurity,both -AI Overview and serp
+https://two99.org/how-to-protect-your-business-from-ai-powered-cyber-threats/,How to Protect Your Business from AI-Powered Cyber Threats,NA,Index,15,CyberSecurity,Serp
+,Protect Your Business from AI-Powered Cyber Threats,NA,,1,CyberSecurity,both -AI Overview and serp
+https://two99.org/still-using-manual-seo-try-these-ai-seo-optimization-tools-instead/,Still Using Manual SEO,NA,Index,14,AI,Serp
+,Try These AI SEO Optimization Tools Instead,NA,,14,AI,Serp
+,Use AI SEO Optimization Tools Instead of Manual SEO,NA,,14,AI,Serp
+,Top Questions About AI SEO,NA,,4,AI,both -AI Overview and serp
+https://two99.org/how-to-rank-your-website-on-chatgpt-a-step-by-step-guide-for-beginners/,How to Rank Your Website on ChatGPT,NA,Index,11,SEO,Serp
+,Rank Your Website on ChatGPT,NA,,11,SEO,Serp
+,A Step-by-Step Guide for Beginners to Rank on ChatGPT,NA,,11,SEO,Serp
+https://two99.org/how-core-web-vitals-affect-seo-rankings-in-2025/,How Core Web Vitals Affect SEO Rankings in 2025,NA,Index,23,SEO,Serp
+,Core Web Vitals Affect SEO Rankings in 2025,NA,,23,SEO,Serp
+,SEO Rankings in 2025 and Core Web Vitals,NA,,23,SEO,Serp
+https://two99.org/how-llm-search-works-a-step-by-step-guide/,How LLM Search Works,NA,Index,3,AI,Serp
+,Types of LLM Search Systems,NA,,2,AI,both -AI Overview and serp
+,Advantages of LLM Search Over Traditional Search,NA,,12,AI,both -AI Overview and serp`;
+
+        // --- STATE ---
+        let keywordData = [];
+        let sortState = { column: 'rank', direction: 'asc' };
+
+        // --- FUNCTIONS ---
+
+        /**
+         * Parses the raw CSV data into an array of objects.
+         * Handles multi-line entries and fills down the URL and Status.
+         */
+        function parseCSV(data) {
+            const rows = data.trim().split('\n');
+            const headers = rows[0].split(',').map(h => h.trim());
+            const parsedData = [];
+            let currentUrl = '';
+            let currentStatus = '';
+
+            for (let i = 1; i < rows.length; i++) {
+                // Simple regex to handle commas inside quotes
+                const values = rows[i].split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
+                
+                const rowData = {};
+                headers.forEach((header, index) => {
+                    rowData[header.toLowerCase()] = (values[index] || '').replace(/"/g, '').trim();
+                });
+
+                if (rowData['blog url']) {
+                    currentUrl = rowData['blog url'];
+                    currentStatus = rowData['satatus'];
+                } else {
+                    rowData['blog url'] = currentUrl;
+                    rowData['satatus'] = currentStatus;
+                }
+                
+                // Clean up data
+                rowData.rank = parseInt(rowData.ranking, 10);
+                rowData.keyword = rowData.keywords;
+                rowData.status = rowData.satatus || 'N/A';
+                rowData.category = rowData.category.charAt(0).toUpperCase() + rowData.category.slice(1).toLowerCase();
+                if (rowData.category.toUpperCase() === 'AI') rowData.category = 'AI';
+                rowData.rankingIn = rowData['rankings in'] || 'N/A';
+
+
+                if (!isNaN(rowData.rank) && rowData.keyword) {
+                    parsedData.push(rowData);
+                }
+            }
+            return parsedData;
+        }
+
+        /**
+         * Renders the main keyword table based on current data, filter, and sort state.
+         */
+        function renderTable(data) {
+            const tableBody = document.getElementById('keywordTableBody');
+            const noResultsEl = document.getElementById('noResults');
+            if (!tableBody) return;
+
+            tableBody.innerHTML = ''; // Clear existing table
+
+            if (data.length === 0) {
+                noResultsEl.classList.remove('hidden');
+                return;
+            }
+            noResultsEl.classList.add('hidden');
+
+
+            data.forEach(item => {
+                const rankClass = item.rank <= 3 ? 'rank-top-3' :
+                                item.rank <= 10 ? 'rank-top-10' :
+                                item.rank <= 20 ? 'rank-11-20' : 'rank-20-plus';
+
+                const statusClass = item.status.toLowerCase() === 'index' ? 'status-indexed' : 'status-not-indexed';
+                const statusIcon = item.status.toLowerCase() === 'index' ? '✅' : '❌';
+
+                const row = `
+                    <tr class="hover:bg-gray-800 transition-colors duration-200">
+                        <td class="px-6 py-4 whitespace-nowrap"><span class="rank-badge ${rankClass}">${item.rank}</span></td>
+                        <td class="px-6 py-4 whitespace-nowrap font-medium text-white">${item.keyword}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-gray-300">${item.category}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-gray-300">${item.rankingIn}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-gray-400 text-sm truncate max-w-xs"><a href="${item['blog url']}" target="_blank" class="hover:text-blue-400">${item['blog url'].replace('https://two99.org/', '.../')}</a></td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm ${statusClass}">${statusIcon} ${item.status}</td>
+                    </tr>
+                `;
+                tableBody.innerHTML += row;
+            });
+        }
+        
+        /**
+         * Calculates and renders the main KPI cards.
+         */
+        function renderKPIs(data) {
+            const kpiContainer = document.getElementById('kpi-section');
+            if (!kpiContainer) return;
+
+            const totalKeywords = data.length;
+            const pagesToFix = new Set(data.filter(d => d.status.toLowerCase() !== 'index').map(d => d['blog url'])).size;
+            const top3Keywords = data.filter(d => d.rank <= 3).length;
+            const averageRank = data.reduce((sum, item) => sum + item.rank, 0) / totalKeywords;
+
+            const kpis = [
+                { 
+                    label: 'Total Keywords', 
+                    value: totalKeywords, 
+                    icon: `<svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"/></svg>` 
+                },
+                { 
+                    label: 'Average Rank', 
+                    value: averageRank.toFixed(1), 
+                    icon: `<svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>`
+                },
+                { 
+                    label: 'Top 3 Keywords', 
+                    value: top3Keywords, 
+                    icon: `<svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>`
+                },
+                { 
+                    label: 'Pages to Fix', 
+                    value: pagesToFix, 
+                    icon: `<svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`
+                }
+            ];
+
+            kpiContainer.innerHTML = kpis.map(kpi => `
+                <div class="card flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-400 text-sm font-medium">${kpi.label}</p>
+                        <p class="text-3xl font-bold text-white">${kpi.value}</p>
+                    </div>
+                    ${kpi.icon}
+                </div>
+            `).join('');
+        }
+
+        /**
+         * Main function to filter and sort data then re-render the table.
+         */
+        function updateDashboard() {
+            const filterText = document.getElementById('searchInput').value.toLowerCase();
+
+            // 1. Filter data
+            const filteredData = keywordData.filter(item => {
+                return item.keyword.toLowerCase().includes(filterText) ||
+                       item['blog url'].toLowerCase().includes(filterText) ||
+                       item.category.toLowerCase().includes(filterText) ||
+                       item.rankingIn.toLowerCase().includes(filterText);
+            });
+
+            // 2. Sort data
+            filteredData.sort((a, b) => {
+                const valA = a[sortState.column];
+                const valB = b[sortState.column];
+
+                if (typeof valA === 'string') {
+                    return sortState.direction === 'asc' ? valA.localeCompare(valB) : valB.localeCompare(valA);
+                }
+                if (valA < valB) {
+                    return sortState.direction === 'asc' ? -1 : 1;
+                }
+                if (valA > valB) {
+                    return sortState.direction === 'asc' ? 1 : -1;
+                }
+                return 0;
+            });
+            
+            // 3. Render
+            renderTable(filteredData);
+        }
+
+        // --- EVENT LISTENERS ---
+
+        // Search input listener
+        document.getElementById('searchInput').addEventListener('input', updateDashboard);
+
+        // Sortable table headers listener
+        document.querySelectorAll('.table-header-sortable').forEach(header => {
+            header.addEventListener('click', () => {
+                const column = header.dataset.sort;
+                if (sortState.column === column) {
+                    sortState.direction = sortState.direction === 'asc' ? 'desc' : 'asc';
+                } else {
+                    sortState.column = column;
+                    sortState.direction = 'asc';
+                }
+                updateDashboard();
+            });
+        });
+
+        // --- INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            keywordData = parseCSV(csvData);
+            renderKPIs(keywordData);
+            updateDashboard(); // Initial render
+        });
+
+    </script>
+</body>
+</html>
